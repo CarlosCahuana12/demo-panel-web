@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Interactiva | Panel Admin + Web Pública para Negocios</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome para iconos limpios -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased selection:bg-emerald-500 selection:text-white">
+
+  <!-- BARRA SUPERIOR DE DEMOSTRACIÓN (SWITCH ENTRE PANEL ADMIN, WEB PÚBLICA Y VISTA DIVIDIDA) -->
+  <header class="sticky top-0 z-50 bg-slate-900 text-white border-b border-slate-800 shadow-lg">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Identidad de la demo -->
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-500 text-slate-950 font-extrabold text-sm">
+          <i class="fa-solid fa-sliders"></i>
+        </span>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-sm sm:text-base tracking-tight">Demo Sistema Web</span>
+            <span class="hidden sm:inline-block text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              100% Editable
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden md:block">Edita en el panel y mira cómo cambia la web al instante</p>
+        </div>
+      </div>
+
+      <!-- Selector de Modos -->
+      <div class="flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700">
+        <button id="btnModeAdmin" onclick="setViewMode('admin')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-emerald-500 text-slate-950 shadow">
+          <i class="fa-solid fa-gauge-high"></i>
+          <span>Panel Admin</span>
+        </button>
+        <button id="btnModePublic" onclick="setViewMode('public')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-300 hover:text-white">
+          <i class="fa-solid fa-globe"></i>
+          <span>Web Pública</span>
+        </button>
+        <button id="btnModeSplit" onclick="setViewMode('split')" class="hidden lg:flex px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition items-center gap-1.5 text-slate-300 hover:text-white">
+          <i class="fa-solid fa-table-columns"></i>
+          <span>Vista Dividida</span>
+        </button>
+      </div>
+
+      <!-- Acciones rápidas de demo -->
+      <div class="flex items-center gap-2">
+        <button onclick="openResetModal()" title="Restaurar datos originales" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span class="hidden sm:inline">Restaurar</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL DE MODO (ADMIN / PÚBLICO / SPLIT) -->
+  <main id="workspaceContainer" class="w-full">
+    
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 1: VISTA PANEL ADMIN (LO QUE USA EL DUEÑO DEL NEGOCIO)        -->
+    <!-- ===================================================================== -->
+    <section id="adminView" class="min-h-[calc(100vh-56px)] flex flex-col lg:flex-row bg-slate-100">
+      
+      <!-- Barra lateral de navegación del Admin -->
+      <aside class="w-full lg:w-64 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex-shrink-0">
+        <div class="p-4 border-b border-slate-100 flex items-center justify-between lg:block">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Panel del Cliente</p>
+            <h2 id="sidebarBizName" class="font-bold text-slate-900 text-base truncate mt-0.5">El Bodegón Criollo</h2>
+          </div>
+          <span id="sidebarStatusPill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 lg:mt-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            Abierto en Web
+          </span>
+        </div>
+
+        <!-- Menú de pestañas (Horizontal scroll en móvil, vertical en escritorio) -->
+        <nav class="flex lg:flex-col overflow-x-auto p-2 lg:p-3 gap-1.5">
+          <button onclick="switchAdminTab('promo')" data-tab="promo" class="admin-tab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <i class="fa-solid fa-bullhorn w-4 text-center"></i>
+            <span>Promoción y Banner</span>
+          </button>
+          <button onclick="switchAdminTab('catalog')" data-tab="catalog" class="admin-tab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition text-slate-600 hover:bg-slate-50">
+            <i class="fa-solid fa-utensils w-4 text-center"></i>
+            <span>Catálogo / Productos</span>
+          </button>
+          <button onclick="switchAdminTab('gallery')" data-tab="gallery" class="admin-tab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition text-slate-600 hover:bg-slate-50">
+            <i class="fa-solid fa-images w-4 text-center"></i>
+            <span>Galería de Fotos</span>
+          </button>
+          <button onclick="switchAdminTab('reviews')" data-tab="reviews" class="admin-tab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition text-slate-600 hover:bg-slate-50">
+            <i class="fa-solid fa-star w-4 text-center"></i>
+            <span>Testimonios y FAQ</span>
+          </button>
+          <button onclick="switchAdminTab('settings')" data-tab="settings" class="admin-tab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition text-slate-600 hover:bg-slate-50">
+            <i class="fa-solid fa-clock w-4 text-center"></i>
+            <span>Horarios y Soporte</span>
+          </button>
+        </nav>
+
+        <!-- Tarjeta de Plan de Soporte en Sidebar (Desktop) -->
+        <div class="hidden lg:block p-4 m-3 mt-6 rounded-2xl bg-slate-900 text-white">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold text-emerald-400">PLAN ASISTENCIA PRO</span>
+            <i class="fa-solid fa-shield-check text-emerald-400"></i>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed mb-3">
+            Hosting, SSL, copias diarias y soporte prioritario incluidos.
+          </p>
+          <button onclick="switchAdminTab('settings')" class="w-full py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition text-center">
+            Pedir ayuda al desarrollador
+          </button>
+        </div>
+      </aside>
+
+      <!-- Área Principal de Edición del Admin -->
+      <div class="flex-1 p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full pb-28">
+        
+        <!-- Encabezado contextual + Botón Guardar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm mb-6">
+          <div>
+            <div class="flex items-center gap-2 text-xs text-emerald-600 font-semibold mb-0.5">
+              <i class="fa-solid fa-circle-check"></i>
+              <span>Sincronización automática activa</span>
+            </div>
+            <h1 id="adminPageTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900">Promoción Principal y Banner</h1>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <button onclick="setViewMode('public')" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm transition flex items-center gap-2">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i>
+              <span>Ver Web</span>
+            </button>
+            <button onclick="saveAndPublish()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition flex items-center gap-2">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+              <span>Guardar y Publicar</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- PESTAÑA A: PROMOCIÓN Y BANNER -->
+        <div id="tab-promo" class="admin-tab-panel space-y-6">
+          <!-- Tarjeta 1: Banner de aviso superior -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+              <div>
+                <h3 class="font-bold text-slate-900 text-base">1. Banner de Aviso Superior (Cinta de alerta)</h3>
+                <p class="text-xs text-slate-500">Aparece arriba de toda la web para anuncios rápidos (ej. delivery gratis o feriados).</p>
+              </div>
+              <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                <input type="checkbox" id="inputBannerActive" class="sr-only peer" onchange="syncFormToState()" />
+                <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600 relative"></div>
+                <span id="bannerActiveLabel" class="text-sm font-semibold text-slate-700">Activo</span>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+              <div class="md:col-span-2">
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Texto del Aviso</label>
+                <input type="text" id="inputBannerText" oninput="syncFormToState()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm font-medium" placeholder="Ej. ¡Delivery GRATIS en pedidos mayores a S/ 50!" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Color del Banner</label>
+                <select id="inputBannerColor" onchange="syncFormToState()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-medium bg-white">
+                  <option value="amber">Ámbar / Oferta llamativa</option>
+                  <option value="emerald">Verde / Abierto y disponible</option>
+                  <option value="rose">Rojo / Urgente o último día</option>
+                  <option value="slate">Oscuro / Elegante</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tarjeta 2: Promoción Destacada Principal -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+            <div class="pb-4 border-b border-slate-100 mb-5">
+              <h3 class="font-bold text-slate-900 text-base">2. Promoción Principal (Portada de la Web)</h3>
+              <p class="text-xs text-slate-500">Es lo primero que ven tus clientes al abrir tu página. Cambia el texto o sube una foto nueva.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <!-- Campos de texto -->
+              <div class="lg:col-span-7 space-y-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Etiqueta Superior (Badge)</label>
+                  <input type="text" id="inputPromoBadge" oninput="syncFormToState()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm font-medium" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Título de la Promoción</label>
+                  <input type="text" id="inputPromoTitle" oninput="syncFormToState()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm font-bold" />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Precio o Descuento</label>
+                    <input type="text" id="inputPromoPrice" oninput="syncFormToState()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm font-bold text-emerald-700" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Texto del Botón</label>
+                    <input type="text" id="inputPromoCta" oninput="syncFormToState()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm font-medium" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Descripción Corta</label>
+                  <textarea id="inputPromoDesc" rows="3" oninput="syncFormToState()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm"></textarea>
+                </div>
+              </div>
+
+              <!-- Subida y vista previa de foto -->
+              <div class="lg:col-span-5 flex flex-col justify-between bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Foto de la Promoción</label>
+                  <div class="relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-slate-200 border border-slate-300 mb-3">
+                    <img id="adminPromoPreview" src="" alt="Vista previa promoción" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/600x450/e2e8f0/475569?text=Foto+Promocion'" />
+                  </div>
+                </div>
+
+                <div class="space-y-2.5">
+                  <label class="w-full cursor-pointer py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-camera"></i>
+                    <span>Subir foto desde mi dispositivo</span>
+                    <input type="file" accept="image/*" class="hidden" onchange="handlePromoImageUpload(event)" />
+                  </label>
+
+                  <!--Selector rápido de fotos de muestra para probar sin buscar archivos -->
+                  <div>
+                    <p class="text-[11px] text-slate-500 font-medium mb-1.5 text-center">O prueba con una foto rápida de ejemplo:</p>
+                    <div class="grid grid-cols-3 gap-2">
+                      <button type="button" onclick="setSamplePromoImage('https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80')" class="h-12 rounded-lg overflow-hidden border-2 border-transparent hover:border-emerald-500 transition">
+                        <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=300&q=60" class="w-full h-full object-cover" alt="Parrilla" />
+                      </button>
+                      <button type="button" onclick="setSamplePromoImage('https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=80')" class="h-12 rounded-lg overflow-hidden border-2 border-transparent hover:border-emerald-500 transition">
+                        <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=300&q=60" class="w-full h-full object-cover" alt="Burger" />
+                      </button>
+                      <button type="button" onclick="setSamplePromoImage('https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=80')" class="h-12 rounded-lg overflow-hidden border-2 border-transparent hover:border-emerald-500 transition">
+                        <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=300&q=60" class="w-full h-full object-cover" alt="Asado" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PESTAÑA B: CATÁLOGO / PRODUCTOS -->
+        <div id="tab-catalog" class="admin-tab-panel hidden space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 mb-5">
+              <div>
+                <h3 class="font-bold text-slate-900 text-base">Carta Digital / Productos</h3>
+                <p class="text-xs text-slate-500">Edita precios, cambia fotos o apaga el interruptor si un producto se agotó hoy.</p>
+              </div>
+              <button onclick="addNewProduct()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-2 self-start sm:self-auto transition">
+                <i class="fa-solid fa-plus"></i>
+                <span>Añadir Producto</span>
+              </button>
+            </div>
+
+            <!-- Lista de productos editables -->
+            <div id="adminProductList" class="space-y-4"></div>
+          </div>
+        </div>
+
+        <!-- PESTAÑA C: GALERÍA DE FOTOS -->
+        <div id="tab-gallery" class="admin-tab-panel hidden space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 mb-5">
+              <div>
+                <h3 class="font-bold text-slate-900 text-base">Galería del Local y Platos</h3>
+                <p class="text-xs text-slate-500">Sube fotos reales de tu negocio o elimina las anteriores.</p>
+              </div>
+              <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-2 self-start sm:self-auto transition">
+                <i class="fa-solid fa-upload"></i>
+                <span>Subir Nueva Foto</span>
+                <input type="file" accept="image/*" class="hidden" onchange="handleGalleryUpload(event)" />
+              </label>
+            </div>
+
+            <div id="adminGalleryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
+          </div>
+        </div>
+
+        <!-- PESTAÑA D: TESTIMONIOS Y FAQ -->
+        <div id="tab-reviews" class="admin-tab-panel hidden space-y-6">
+          <!-- Testimonios -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+              <div>
+                <h3 class="font-bold text-slate-900 text-base">Testimonios de Clientes</h3>
+                <p class="text-xs text-slate-500">Destaca las mejores opiniones que te dejan en Google o WhatsApp.</p>
+              </div>
+              <button onclick="addNewReview()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5">
+                <i class="fa-solid fa-plus"></i>
+                <span>Nuevo Testimonio</span>
+              </button>
+            </div>
+            <div id="adminReviewsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          </div>
+
+          <!-- Preguntas Frecuentes -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+              <div>
+                <h3 class="font-bold text-slate-900 text-base">Preguntas Frecuentes (FAQ)</h3>
+                <p class="text-xs text-slate-500">Responde dudas comunes sobre delivery, reservas o medios de pago.</p>
+              </div>
+              <button onclick="addNewFaq()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5">
+                <i class="fa-solid fa-plus"></i>
+                <span>Nueva Pregunta</span>
+              </button>
+            </div>
+            <div id="adminFaqList" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- PESTAÑA E: HORARIOS, CONTACTO Y SOPORTE -->
+        <div id="tab-settings" class="admin-tab-panel hidden space-y-6">
+          <!-- Estado del Local -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h3 class="font-bold text-slate-900 text-base">Estado en Vivo del Negocio</h3>
+                <p class="text-xs text-slate-500">Cambia si el local está atendiendo ahora mismo o cerrado temporalmente.</p>
+              </div>
+              <button type="button" id="toggleOpenBtn" onclick="toggleBusinessOpen()" class="px-5 py-3 rounded-2xl font-extrabold text-sm flex items-center gap-3 transition bg-emerald-100 text-emerald-800 border-2 border-emerald-400">
+                <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                <span id="toggleOpenText">LOCAL ABIERTO AHORA</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Datos Generales -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+            <h3 class="font-bold text-slate-900 text-base pb-3 border-b border-slate-100">Información del Negocio</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Nombre del Negocio</label>
+                <input type="text" id="inputBizName" oninput="syncFormToState()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Eslogan / Subtítulo</label>
+                <input type="text" id="inputBizTagline" oninput="syncFormToState()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Número de WhatsApp (con código país)</label>
+                <input type="text" id="inputBizWhatsapp" oninput="syncFormToState()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Horario de Atención</label>
+                <input type="text" id="inputBizHours" oninput="syncFormToState()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Dirección Física</label>
+                <input type="text" id="inputBizAddress" oninput="syncFormToState()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Tarjeta de Plan de Asistencia Técnica (Tu modelo de negocio) -->
+          <div class="bg-gradient-to-br from-slate-900 to-slate-800 rounded-2xl p-6 text-white shadow-md">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <span class="inline-block px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold mb-2">
+                  PLAN DE ASISTENCIA WEB ACTIVO
+                </span>
+                <h3 class="text-lg font-bold">¿Necesitas ayuda o quieres agregar una nueva sección?</h3>
+                <p class="text-xs sm:text-sm text-slate-300 mt-1 max-w-xl">
+                  Tu sitio web funciona sobre código optimizado de alta velocidad. Tu plan mensual incluye respaldo diario, dominio, certificado SSL y soporte directo con tu desarrollador.
+                </p>
+              </div>
+              <a href="https://wa.me/51999999999?text=Hola,%20necesito%20asistencia%20con%20mi%20p%C3%A1gina%20web" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm whitespace-nowrap flex items-center justify-center gap-2 transition">
+                <i class="fa-brands fa-whatsapp text-lg"></i>
+                <span>Contactar Soporte Técnico</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 2: VISTA WEB PÚBLICA (LO QUE VEN LOS CLIENTES DEL NEGOCIO)    -->
+    <!-- ===================================================================== -->
+    <section id="publicView" class="hidden min-h-screen bg-white text-slate-800">
+      
+      <!-- Banner Superior de Aviso (Controlado desde el Panel Admin) -->
+      <div id="pubBannerBar" class="bg-amber-500 text-slate-950 px-4 py-2 text-center text-xs sm:text-sm font-bold tracking-wide">
+        <span id="pubBannerText">¡Delivery GRATIS hoy en todos nuestros combos familiares!</span>
+      </div>
+
+      <!-- Navbar de la Web Pública -->
+      <nav class="sticky top-0 lg:top-[52px] z-30 bg-white/95 backdrop-blur border-b border-slate-100">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
+              <i class="fa-solid fa-fire-burner"></i>
+            </div>
+            <div>
+              <h2 id="pubNavBizName" class="font-extrabold text-slate-900 text-base sm:text-lg leading-tight">El Bodegón Criollo & Grill</h2>
+              <p id="pubNavTagline" class="text-xs text-slate-500 hidden sm:block">Sabor artesanal a la brasa y comida criolla</p>
+            </div>
+          </div>
+
+          <div class="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600">
+            <a href="#pub-promo" class="hover:text-amber-600 transition">Promoción</a>
+            <a href="#pub-catalogo" class="hover:text-amber-600 transition">Carta</a>
+            <a href="#pub-galeria" class="hover:text-amber-600 transition">Galería</a>
+            <a href="#pub-faq" class="hover:text-amber-600 transition">Preguntas</a>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <!-- Badge Abierto/Cerrado en tiempo real -->
+            <span id="pubOpenBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span id="pubOpenBadgeText">Abierto</span>
+            </span>
+            <a id="pubHeaderWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition">
+              <i class="fa-brands fa-whatsapp text-base"></i>
+              <span class="hidden sm:inline">Pedir ahora</span>
+            </a>
+          </div>
+        </div>
+      </nav>
+
+      <!-- HERO / PROMOCIÓN DESTACADA -->
+      <div id="pub-promo" class="bg-gradient-to-b from-amber-50/70 to-white py-10 sm:py-16 px-4 sm:px-6">
+        <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div class="lg:col-span-6 space-y-5">
+            <span id="pubPromoBadge" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold uppercase tracking-wider">
+              <i class="fa-solid fa-bolt text-amber-600"></i>
+              <span>Promoción Destacada</span>
+            </span>
+
+            <h1 id="pubPromoTitle" class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
+              ¡Banquete Parrillero Familiar + 2 Bebidas!
+            </h1>
+
+            <p id="pubPromoDesc" class="text-slate-600 text-base sm:text-lg leading-relaxed">
+              Disfruta de 1/2 Pollo a la brasa, 2 chuletas a la parrilla, papas fritas crujientes, ensalada fresca y jarra de chicha morada natural.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-4 pt-1">
+              <div class="px-4 py-2 rounded-2xl bg-slate-900 text-white font-extrabold text-xl sm:text-2xl">
+                <span id="pubPromoPrice">S/ 49.90</span>
+              </div>
+              <a id="pubPromoCtaBtn" href="#" target="_blank" rel="noopener noreferrer" class="px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-600/25 flex items-center gap-2.5 transition">
+                <i class="fa-brands fa-whatsapp text-xl"></i>
+                <span id="pubPromoCtaText">Pedir Promo por WhatsApp</span>
+              </a>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-5 pt-3 text-xs sm:text-sm text-slate-500 font-medium">
+              <span class="flex items-center gap-1.5"><i class="fa-regular fa-clock text-amber-600"></i> <span id="pubHeroHours">Mar - Dom: 12:00 PM - 10:30 PM</span></span>
+              <span class="flex items-center gap-1.5"><i class="fa-solid fa-location-dot text-amber-600"></i> <span id="pubHeroAddress">Av. Principal 450, Lima</span></span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6">
+            <div class="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white aspect-[4/3] bg-slate-100">
+              <img id="pubPromoImg" src="" alt="Promoción del día" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/800x600/f1f5f9/475569?text=Promocion'" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CATÁLOGO / CARTA DIGITAL -->
+      <div id="pub-catalogo" class="py-14 px-4 sm:px-6 max-w-6xl mx-auto">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div>
+            <p class="text-xs font-extrabold uppercase tracking-wider text-amber-600 mb-1">Nuestra Carta</p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Platos y Especialidades</h2>
+          </div>
+          <!-- Filtro dinámico por categoría -->
+          <div id="pubCategoryFilters" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div id="pubCatalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </div>
+
+      <!-- GALERÍA DEL NEGOCIO -->
+      <div id="pub-galeria" class="bg-slate-50 py-14 px-4 sm:px-6 border-y border-slate-100">
+        <div class="max-w-6xl mx-auto">
+          <div class="text-center max-w-xl mx-auto mb-10">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-amber-600 mb-1">Conócenos</p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Nuestro Ambiente y Platos</h2>
+          </div>
+          <div id="pubGalleryGrid" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+        </div>
+      </div>
+
+      <!-- TESTIMONIOS Y PREGUNTAS FRECUENTES -->
+      <div id="pub-faq" class="py-14 px-4 sm:px-6 max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10">
+        <!-- Testimonios -->
+        <div class="lg:col-span-6 space-y-5">
+          <div>
+            <p class="text-xs font-extrabold uppercase tracking-wider text-amber-600 mb-1">Clientes Felices</p>
+            <h2 class="text-2xl font-extrabold text-slate-900">Lo que dicen de nosotros</h2>
+          </div>
+          <div id="pubReviewsList" class="space-y-4"></div>
+        </div>
+
+        <!-- Preguntas Frecuentes -->
+        <div class="lg:col-span-6 space-y-5">
+          <div>
+            <p class="text-xs font-extrabold uppercase tracking-wider text-amber-600 mb-1">Resolvemos tus dudas</p>
+            <h2 class="text-2xl font-extrabold text-slate-900">Preguntas Frecuentes</h2>
+          </div>
+          <div id="pubFaqList" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- FOOTER DE LA WEB PÚBLICA -->
+      <footer class="bg-slate-900 text-slate-300 py-12 px-4 sm:px-6">
+        <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-slate-800">
+          <div>
+            <h3 id="pubFooterBizName" class="text-white font-extrabold text-lg mb-2">El Bodegón Criollo & Grill</h3>
+            <p id="pubFooterTagline" class="text-sm text-slate-400">Sabor artesanal a la brasa y comida criolla.</p>
+          </div>
+          <div>
+            <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-2">Horarios y Ubicación</h4>
+            <p id="pubFooterHours" class="text-sm text-slate-400 mb-1">Mar - Dom: 12:00 PM - 10:30 PM</p>
+            <p id="pubFooterAddress" class="text-sm text-slate-400">Av. Principal 450, Lima</p>
+          </div>
+          <div>
+            <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-2">Pedidos y Reservas</h4>
+            <a id="pubFooterWaLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition">
+              <i class="fa-brands fa-whatsapp text-lg"></i>
+              <span id="pubFooterWaText">+51 987 654 321</span>
+            </a>
+          </div>
+        </div>
+        <div class="max-w-6xl mx-auto pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+          <p>© 2026 <span id="pubFooterCopyName">El Bodegón Criollo & Grill</span>. Todos los derechos reservados.</p>
+          <button onclick="setViewMode('admin')" class="text-emerald-400 hover:underline font-semibold">
+            Acceso Administrador <i class="fa-solid fa-lock ml-1"></i>
+          </button>
+        </div>
+      </footer>
+
+      <!-- Botón Flotante de WhatsApp -->
+      <a id="pubFloatingWa" href="#" target="_blank" rel="noopener noreferrer" aria-label="Contactar por WhatsApp" class="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shadow-xl flex items-center justify-center text-2xl transition transform hover:scale-105">
+        <i class="fa-brands fa-whatsapp"></i>
+      </a>
+    </section>
+
+  </main>
+
+  <!-- NOTIFICACIÓN TOAST DE CONFIRMACIÓN -->
+  <div id="toastNotification" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+    <div class="bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl border border-emerald-500/40 flex items-center gap-3">
+      <span class="w-6 h-6 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center text-xs font-bold">
+        <i class="fa-solid fa-check"></i>
+      </span>
+      <span id="toastMessage" class="text-sm font-semibold">¡Cambios publicados en la web en vivo!</span>
+    </div>
+  </div>
+
+  <!-- MODAL PERSONALIZADO PARA RESTAURAR DATOS (SIN USAR confirm()) -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl mb-4">
+        <i class="fa-solid fa-rotate-left"></i>
+      </div>
+      <h3 class="text-lg font-extrabold text-slate-900">¿Restaurar datos de ejemplo?</h3>
+      <p class="text-sm text-slate-600 mt-1.5">
+        Esto devolverá la promoción, productos y fotos a su estado inicial de demostración.
+      </p>
+      <div class="flex items-center justify-end gap-2.5 mt-6">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50">
+          Cancelar
+        </button>
+        <button onclick="confirmResetData()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-sm">
+          Sí, restaurar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // ESTADO INICIAL DE DEMOSTRACIÓN (DATOS REALISTAS DE UN NEGOCIO LOCAL)
+    // =========================================================================
+    const STORAGE_KEY = 'demo_web_admin_state_v1';
+
+    const DEFAULT_STATE = {
+      business: {
+        name: 'El Bodegón Criollo & Grill',
+        tagline: 'Sabor artesanal a la brasa y comida criolla tradicional',
+        whatsapp: '51987654321',
+        hours: 'Mar - Dom: 12:00 PM - 10:30 PM',
+        address: 'Av. Los Constructores 450, Lima',
+        isOpen: true,
+      },
+      banner: {
+        active: true,
+        text: '🔥 ¡Delivery GRATIS hoy por compras mayores a S/ 50! Pide directo por WhatsApp',
+        color: 'amber',
+      },
+      promo: {
+        badge: 'Promoción Fin de Semana',
+        title: '¡Banquete Parrillero Familiar + Jarra de Chicha!',
+        price: 'S/ 49.90',
+        ctaText: 'Pedir Promo por WhatsApp',
+        description: 'Disfruta de 1/2 Pollo a la brasa, 2 chuletas a la parrilla, papas fritas familiares, ensalada fresca y 1 litro de chicha morada natural.',
+        image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80',
+      },
+      products: [
+        {
+          id: 'p1',
+          name: 'Lomo Saltado Tradicional',
+          price: '38.00',
+          category: 'Criollos',
+          description: 'Trozos de lomo fino flameados al wok con cebolla, tomate, papas amarillas y arroz con choclo.',
+          available: true,
+          image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=600&q=80',
+        },
+        {
+          id: 'p2',
+          name: 'Parrilla Mixta Personal',
+          price: '42.00',
+          category: 'Parrillas',
+          description: 'Bife angosto, pechuga a la plancha, chorizo artesanal, papas doradas y chimichurri de la casa.',
+          available: true,
+          image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=600&q=80',
+        },
+        {
+          id: 'p3',
+          name: 'Hamburguesa Ahumada BBQ',
+          price: '26.00',
+          category: 'Brasas',
+          description: '200g de carne artesanal a la parrilla, queso cheddar, tocino crocante y salsa BBQ casera.',
+          available: true,
+          image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80',
+        },
+        {
+          id: 'p4',
+          name: 'Costillas BBQ a la Leña',
+          price: '45.00',
+          category: 'Parrillas',
+          description: 'Costillar de cerdo cocido a fuego lento por 4 horas con glaseado dulce y papas rústicas.',
+          available: false,
+          image: 'https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?auto=format&fit=crop&w=600&q=80',
+        },
+      ],
+      gallery: [
+        'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=700&q=80',
+        'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=700&q=80',
+        'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=700&q=80',
+        'https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=700&q=80',
+      ],
+      reviews: [
+        {
+          id: 'r1',
+          author: 'María Fernanda Rojas',
+          rating: 5,
+          comment: 'Excelente atención y la parrilla familiar llega súper caliente. La chicha morada es natural de verdad.',
+        },
+        {
+          id: 'r2',
+          author: 'Carlos Mendoza',
+          rating: 5,
+          comment: 'El lomo saltado tiene el punto exacto de ahumado. Muy buena porción por el precio.',
+        },
+      ],
+      faqs: [
+        {
+          id: 'f1',
+          question: '¿Hacen delivery y cuál es el tiempo de entrega?',
+          answer: 'Sí, realizamos envíos a todo el distrito en un tiempo aproximado de 30 a 40 minutos.',
+        },
+        {
+          id: 'f2',
+          question: '¿Qué métodos de pago aceptan?',
+          answer: 'Aceptamos Yape, Plin, transferencias bancarias, efectivo y todas las tarjetas de crédito o débito.',
+        },
+      ],
+    };
+
+    let appState = loadState();
+    let currentViewMode = 'admin';
+    let selectedPublicCategory = 'Todos';
+
+    // Cargar estado desde localStorage con manejo de errores
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          return JSON.parse(saved);
+        }
+      } catch (e) {
+        console.warn('No se pudo leer localStorage, usando datos por defecto.', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast('Aviso: Imagen muy pesada para guardar en memoria local.');
+      }
+    }
+
+    // =========================================================================
+    // NAVEGACIÓN ENTRE MODOS (ADMIN / WEB PÚBLICA / VISTA DIVIDIDA)
+    // =========================================================================
+    function setViewMode(mode) {
+      currentViewMode = mode;
+      const adminEl = document.getElementById('adminView');
+      const publicEl = document.getElementById('publicView');
+      const workspace = document.getElementById('workspaceContainer');
+
+      const btnAdmin = document.getElementById('btnModeAdmin');
+      const btnPublic = document.getElementById('btnModePublic');
+      const btnSplit = document.getElementById('btnModeSplit');
+
+      // Reset estilos de botones superiores
+      [btnAdmin, btnPublic, btnSplit].forEach((btn) => {
+        if (!btn) return;
+        btn.className = btn.id === 'btnModeSplit'
+          ? 'hidden lg:flex px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition items-center gap-1.5 text-slate-300 hover:text-white'
+          : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-300 hover:text-white';
+      });
+
+      if (mode === 'admin') {
+        workspace.className = 'w-full';
+        adminEl.classList.remove('hidden');
+        publicEl.classList.add('hidden');
+        btnAdmin.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-emerald-500 text-slate-950 shadow';
+      } else if (mode === 'public') {
+        renderPublicSite();
+        workspace.className = 'w-full';
+        adminEl.classList.add('hidden');
+        publicEl.classList.remove('hidden');
+        btnPublic.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-emerald-500 text-slate-950 shadow';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (mode === 'split') {
+        renderPublicSite();
+        workspace.className = 'grid grid-cols-2 h-[calc(100vh-56px)] overflow-hidden';
+        adminEl.classList.remove('hidden');
+        publicEl.classList.remove('hidden');
+        adminEl.classList.add('overflow-y-auto', 'border-r-4', 'border-slate-900');
+        publicEl.classList.add('overflow-y-auto');
+        btnSplit.className = 'hidden lg:flex px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition items-center gap-1.5 bg-emerald-500 text-slate-950 shadow';
+      }
+    }
+
+    // =========================================================================
+    // NAVEGACIÓN DE PESTAÑAS DEL PANEL ADMIN
+    // =========================================================================
+    const TAB_TITLES = {
+      promo: 'Promoción Principal y Banner',
+      catalog: 'Catálogo de Productos / Servicios',
+      gallery: 'Galería de Fotos del Negocio',
+      reviews: 'Testimonios y Preguntas Frecuentes',
+      settings: 'Horarios, Contacto y Soporte',
+    };
+
+    function switchAdminTab(tabKey) {
+      document.querySelectorAll('.admin-tab-panel').forEach((panel) => {
+        panel.classList.add('hidden');
+      });
+      const target = document.getElementById(`tab-${tabKey}`);
+      if (target) target.classList.remove('hidden');
+
+      document.getElementById('adminPageTitle').textContent = TAB_TITLES[tabKey] || 'Panel de Control';
+
+      document.querySelectorAll('.admin-tab-btn').forEach((btn) => {
+        if (btn.dataset.tab === tabKey) {
+          btn.className = 'admin-tab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-emerald-50 text-emerald-700 border border-emerald-200';
+        } else {
+          btn.className = 'admin-tab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition text-slate-600 hover:bg-slate-50';
+        }
+      });
+    }
+
+    // =========================================================================
+    // RENDERIZADO Y SINCRONIZACIÓN DEL PANEL ADMIN
+    // =========================================================================
+    function populateAdminForm() {
+      // Negocio
+      document.getElementById('sidebarBizName').textContent = appState.business.name;
+      document.getElementById('inputBizName').value = appState.business.name;
+      document.getElementById('inputBizTagline').value = appState.business.tagline;
+      document.getElementById('inputBizWhatsapp').value = appState.business.whatsapp;
+      document.getElementById('inputBizHours').value = appState.business.hours;
+      document.getElementById('inputBizAddress').value = appState.business.address;
+      updateOpenStatusUI();
+
+      // Banner
+      document.getElementById('inputBannerActive').checked = appState.banner.active;
+      document.getElementById('bannerActiveLabel').textContent = appState.banner.active ? 'Activo en la web' : 'Oculto';
+      document.getElementById('inputBannerText').value = appState.banner.text;
+      document.getElementById('inputBannerColor').value = appState.banner.color;
+
+      // Promoción
+      document.getElementById('inputPromoBadge').value = appState.promo.badge;
+      document.getElementById('inputPromoTitle').value = appState.promo.title;
+      document.getElementById('inputPromoPrice').value = appState.promo.price;
+      document.getElementById('inputPromoCta').value = appState.promo.ctaText;
+      document.getElementById('inputPromoDesc').value = appState.promo.description;
+      document.getElementById('adminPromoPreview').src = appState.promo.image;
+
+      renderAdminProducts();
+      renderAdminGallery();
+      renderAdminReviews();
+      renderAdminFaqs();
+    }
+
+    function syncFormToState() {
+      appState.business.name = document.getElementById('inputBizName').value;
+      appState.business.tagline = document.getElementById('inputBizTagline').value;
+      appState.business.whatsapp = document.getElementById('inputBizWhatsapp').value;
+      appState.business.hours = document.getElementById('inputBizHours').value;
+      appState.business.address = document.getElementById('inputBizAddress').value;
+      document.getElementById('sidebarBizName').textContent = appState.business.name || 'Mi Negocio';
+
+      appState.banner.active = document.getElementById('inputBannerActive').checked;
+      document.getElementById('bannerActiveLabel').textContent = appState.banner.active ? 'Activo en la web' : 'Oculto';
+      appState.banner.text = document.getElementById('inputBannerText').value;
+      appState.banner.color = document.getElementById('inputBannerColor').value;
+
+      appState.promo.badge = document.getElementById('inputPromoBadge').value;
+      appState.promo.title = document.getElementById('inputPromoTitle').value;
+      appState.promo.price = document.getElementById('inputPromoPrice').value;
+      appState.promo.ctaText = document.getElementById('inputPromoCta').value;
+      appState.promo.description = document.getElementById('inputPromoDesc').value;
+
+      persistState();
+      if (currentViewMode === 'split') {
+        renderPublicSite();
+      }
+    }
+
+    function handlePromoImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        appState.promo.image = e.target.result;
+        document.getElementById('adminPromoPreview').src = e.target.result;
+        persistState();
+        if (currentViewMode === 'split') renderPublicSite();
+        showToast('¡Foto de promoción actualizada!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function setSamplePromoImage(url) {
+      appState.promo.image = url;
+      document.getElementById('adminPromoPreview').src = url;
+      persistState();
+      if (currentViewMode === 'split') renderPublicSite();
+      showToast('Foto de muestra aplicada');
+    }
+
+    // Gestión de Productos en Admin
+    function renderAdminProducts() {
+      const container = document.getElementById('adminProductList');
+      container.innerHTML = '';
+
+      appState.products.forEach((prod, index) => {
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col md:flex-row gap-4 items-start md:items-center';
+        card.innerHTML = `
+          <div class="relative w-20 h-20 rounded-xl overflow-hidden bg-slate-200 border border-slate-300 flex-shrink-0 group">
+            <img src="${prod.image}" alt="${escapeHtml(prod.name)}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/200x200/e2e8f0/475569?text=Foto'" />
+            <label class="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs font-bold cursor-pointer">
+              <i class="fa-solid fa-camera"></i>
+              <input type="file" accept="image/*" class="hidden" onchange="handleProductImageUpload(event, ${index})" />
+            </label>
+          </div>
+
+          <div class="flex-1 grid grid-cols-1 sm:grid-cols-12 gap-3 w-full">
+            <div class="sm:col-span-5">
+              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Nombre del Plato / Servicio</label>
+              <input type="text" value="${escapeHtml(prod.name)}" oninput="updateProductField(${index}, 'name', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold" />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Precio (S/)</label>
+              <input type="text" value="${escapeHtml(prod.price)}" oninput="updateProductField(${index}, 'price', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold text-emerald-700" />
+            </div>
+            <div class="sm:col-span-4">
+              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Categoría</label>
+              <input type="text" value="${escapeHtml(prod.category)}" oninput="updateProductField(${index}, 'category', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+            </div>
+            <div class="sm:col-span-12">
+              <input type="text" value="${escapeHtml(prod.description)}" oninput="updateProductField(${index}, 'description', this.value)" placeholder="Descripción corta..." class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-600" />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between md:justify-end gap-3 w-full md:w-auto pt-2 md:pt-0 border-t md:border-t-0 border-slate-200">
+            <button type="button" onclick="toggleProductStock(${index})" class="px-3 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition ${prod.available ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-rose-100 text-rose-800 border border-rose-300'}">
+              <span class="w-2 h-2 rounded-full ${prod.available ? 'bg-emerald-500' : 'bg-rose-500'}"></span>
+              <span>${prod.available ? 'Disponible' : 'Agotado'}</span>
+            </button>
+            <button type="button" onclick="deleteProduct(${index})" title="Eliminar producto" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function updateProductField(index, field, value) {
+      appState.products[index][field] = value;
+      persistState();
+      if (currentViewMode === 'split') renderPublicSite();
+    }
+
+    function toggleProductStock(index) {
+      appState.products[index].available = !appState.products[index].available;
+      persistState();
+      renderAdminProducts();
+      if (currentViewMode === 'split') renderPublicSite();
+      showToast(appState.products[index].available ? 'Producto marcado como Disponible' : 'Producto marcado como Agotado');
+    }
+
+    function handleProductImageUpload(event, index) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        appState.products[index].image = e.target.result;
+        persistState();
+        renderAdminProducts();
+        if (currentViewMode === 'split') renderPublicSite();
+        showToast('Foto de producto actualizada');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function addNewProduct() {
+      appState.products.unshift({
+        id: 'p_' + Date.now(),
+        name: 'Nuevo Plato Especial',
+        price: '35.00',
+        category: 'Especiales',
+        description: 'Describe los ingredientes o detalles de este producto aquí.',
+        available: true,
+        image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80',
+      });
+      persistState();
+      renderAdminProducts();
+      if (currentViewMode === 'split') renderPublicSite();
+      showToast('Producto añadido. ¡Edita su nombre y precio!');
+    }
+
+    function deleteProduct(index) {
+      appState.products.splice(index, 1);
+      persistState();
+      renderAdminProducts();
+      if (currentViewMode === 'split') renderPublicSite();
+      showToast('Producto eliminado');
+    }
+
+    // Gestión de Galería en Admin
+    function renderAdminGallery() {
+      const grid = document.getElementById('adminGalleryGrid');
+      grid.innerHTML = '';
+
+      appState.gallery.forEach((imgUrl, idx) => {
+        const item = document.createElement('div');
+        item.className = 'relative aspect-square rounded-2xl overflow-hidden border border-slate-200 group bg-slate-100';
+        item.innerHTML = `
+          <img src="${imgUrl}" alt="Galería ${idx + 1}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/400x400/e2e8f0/475569?text=Foto'" />
+          <button type="button" onclick="deleteGalleryPhoto(${idx})" class="absolute top-2 right-2 w-8 h-8 rounded-full bg-rose-600 text-white shadow-md flex items-center justify-center opacity-90 hover:opacity-100 transition" title="Quitar foto">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        `;
+        grid.appendChild(item);
+      });
+    }
+
+    function handleGalleryUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        appState.gallery.unshift(e.target.result);
+        persistState();
+        renderAdminGallery();
+        if (currentViewMode === 'split') renderPublicSite();
+        showToast('Nueva foto añadida a la galería');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function deleteGalleryPhoto(index) {
+      appState.gallery.splice(index, 1);
+      persistState();
+      renderAdminGallery();
+      if (currentViewMode === 'split') renderPublicSite();
+      showToast('Foto eliminada de la galería');
+    }
+
+    // Gestión de Testimonios y FAQ
+    function renderAdminReviews() {
+      const list = document.getElementById('adminReviewsList');
+      list.innerHTML = '';
+
+      appState.reviews.forEach((rev, idx) => {
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-2.5';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <input type="text" value="${escapeHtml(rev.author)}" oninput="updateReview(${idx}, 'author', this.value)" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-sm font-bold flex-1" placeholder="Nombre del cliente" />
+            <button type="button" onclick="deleteReview(${idx})" class="p-2 text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash-can"></i></button>
+          </div>
+          <textarea rows="2" oninput="updateReview(${idx}, 'comment', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs text-slate-700">${escapeHtml(rev.comment)}</textarea>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function updateReview(idx, field, val) {
+      appState.reviews[idx][field] = val;
+      persistState();
+      if (currentViewMode === 'split') renderPublicSite();
+    }
+
+    function addNewReview() {
+      appState.reviews.unshift({
+        id: 'r_' + Date.now(),
+        author: 'Nuevo Cliente Satisfecho',
+        rating: 5,
+        comment: 'Excelente servicio y calidad, totalmente recomendado.',
+      });
+      persistState();
+      renderAdminReviews();
+      if (currentViewMode === 'split') renderPublicSite();
+    }
+
+    function deleteReview(idx) {
+      appState.reviews.splice(idx, 1);
+      persistState();
+      renderAdminReviews();
+      if (currentViewMode === 'split') renderPublicSite();
+    }
+
+    function renderAdminFaqs() {
+      const list = document.getElementById('adminFaqList');
+      list.innerHTML = '';
+
+      appState.faqs.forEach((faq, idx) => {
+        const item = document.createElement('div');
+        item.className = 'p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-2';
+        item.innerHTML = `
+          <div class="flex items-center gap-2">
+            <input type="text" value="${escapeHtml(faq.question)}" oninput="updateFaq(${idx}, 'question', this.value)" class="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-sm font-bold" placeholder="Pregunta" />
+            <button type="button" onclick="deleteFaq(${idx})" class="p-2 text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash-can"></i></button>
+          </div>
+          <textarea rows="2" oninput="updateFaq(${idx}, 'answer', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs text-slate-600" placeholder="Respuesta">${escapeHtml(faq.answer)}</textarea>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    function updateFaq(idx, field, val) {
+      appState.faqs[idx][field] = val;
+      persistState();
+      if (currentViewMode === 'split') renderPublicSite();
+    }
+
+    function addNewFaq() {
+      appState.faqs.push({
+        id: 'f_' + Date.now(),
+        question: '¿Realizan reservas para grupos o cumpleaños?',
+        answer: 'Sí, puedes reservar tu mesa con anticipación escribiéndonos a nuestro WhatsApp.',
+      });
+      persistState();
+      renderAdminFaqs();
+      if (currentViewMode === 'split') renderPublicSite();
+    }
+
+    function deleteFaq(idx) {
+      appState.faqs.splice(idx, 1);
+      persistState();
+      renderAdminFaqs();
+      if (currentViewMode === 'split') renderPublicSite();
+    }
+
+    // Estado Abierto / Cerrado
+    function toggleBusinessOpen() {
+      appState.business.isOpen = !appState.business.isOpen;
+      persistState();
+      updateOpenStatusUI();
+      if (currentViewMode === 'split') renderPublicSite();
+      showToast(appState.business.isOpen ? 'Estado cambiado a: ABIERTO' : 'Estado cambiado a: CERRADO');
+    }
+
+    function updateOpenStatusUI() {
+      const isOpen = appState.business.isOpen;
+      const btn = document.getElementById('toggleOpenBtn');
+      const txt = document.getElementById('toggleOpenText');
+      const pill = document.getElementById('sidebarStatusPill');
+
+      if (isOpen) {
+        btn.className = 'px-5 py-3 rounded-2xl font-extrabold text-sm flex items-center gap-3 transition bg-emerald-100 text-emerald-800 border-2 border-emerald-400';
+        txt.textContent = 'LOCAL ABIERTO AHORA';
+        pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 lg:mt-2';
+        pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Abierto en Web';
+      } else {
+        btn.className = 'px-5 py-3 rounded-2xl font-extrabold text-sm flex items-center gap-3 transition bg-rose-100 text-rose-800 border-2 border-rose-400';
+        txt.textContent = 'LOCAL CERRADO TEMPORALMENTE';
+        pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 lg:mt-2';
+        pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-500"></span> Cerrado en Web';
+      }
+    }
+
+    function saveAndPublish() {
+      syncFormToState();
+      renderPublicSite();
+      showToast('¡Cambios publicados en la web en vivo!');
+    }
+
+    // =========================================================================
+    // RENDERIZADO DE LA WEB PÚBLICA (LO QUE VEN LOS CLIENTES)
+    // =========================================================================
+    function renderPublicSite() {
+      // Banner
+      const bannerBar = document.getElementById('pubBannerBar');
+      if (appState.banner.active && appState.banner.text.trim() !== '') {
+        bannerBar.classList.remove('hidden');
+        document.getElementById('pubBannerText').textContent = appState.banner.text;
+
+        const colorMap = {
+          amber: 'bg-amber-500 text-slate-950',
+          emerald: 'bg-emerald-600 text-white',
+          rose: 'bg-rose-600 text-white',
+          slate: 'bg-slate-900 text-white',
+        };
+        bannerBar.className = `px-4 py-2 text-center text-xs sm:text-sm font-bold tracking-wide ${colorMap[appState.banner.color] || colorMap.amber}`;
+      } else {
+        bannerBar.classList.add('hidden');
+      }
+
+      // Datos del negocio
+      document.getElementById('pubNavBizName').textContent = appState.business.name;
+      document.getElementById('pubNavTagline').textContent = appState.business.tagline;
+      document.getElementById('pubHeroHours').textContent = appState.business.hours;
+      document.getElementById('pubHeroAddress').textContent = appState.business.address;
+      document.getElementById('pubFooterBizName').textContent = appState.business.name;
+      document.getElementById('pubFooterTagline').textContent = appState.business.tagline;
+      document.getElementById('pubFooterHours').textContent = appState.business.hours;
+      document.getElementById('pubFooterAddress').textContent = appState.business.address;
+      document.getElementById('pubFooterCopyName').textContent = appState.business.name;
+
+      // Estado abierto/cerrado en cabecera pública
+      const openBadge = document.getElementById('pubOpenBadge');
+      if (appState.business.isOpen) {
+        openBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+        openBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>Abierto</span>';
+      } else {
+        openBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800';
+        openBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-500"></span><span>Cerrado</span>';
+      }
+
+      // Enlaces WhatsApp dinámicos
+      const cleanWa = appState.business.whatsapp.replace(/\D/g, '') || '51987654321';
+      const promoMsg = encodeURIComponent(`Hola ${appState.business.name}, quiero pedir la promoción: ${appState.promo.title} (${appState.promo.price})`);
+      const generalMsg = encodeURIComponent(`Hola ${appState.business.name}, quisiera hacer una consulta.`);
+
+      document.getElementById('pubPromoCtaBtn').href = `https://wa.me/${cleanWa}?text=${promoMsg}`;
+      document.getElementById('pubHeaderWaBtn').href = `https://wa.me/${cleanWa}?text=${generalMsg}`;
+      document.getElementById('pubFooterWaLink').href = `https://wa.me/${cleanWa}?text=${generalMsg}`;
+      document.getElementById('pubFooterWaText').textContent = `+${cleanWa}`;
+      document.getElementById('pubFloatingWa').href = `https://wa.me/${cleanWa}?text=${generalMsg}`;
+
+      // Hero Promoción
+      document.getElementById('pubPromoBadge').innerHTML = `<i class="fa-solid fa-bolt text-amber-600"></i><span>${escapeHtml(appState.promo.badge)}</span>`;
+      document.getElementById('pubPromoTitle').textContent = appState.promo.title;
+      document.getElementById('pubPromoDesc').textContent = appState.promo.description;
+      document.getElementById('pubPromoPrice').textContent = appState.promo.price;
+      document.getElementById('pubPromoCtaText').textContent = appState.promo.ctaText;
+      document.getElementById('pubPromoImg').src = appState.promo.image;
+
+      // Catálogo y filtros
+      renderPublicCatalog(cleanWa);
+
+      // Galería
+      const pubGallery = document.getElementById('pubGalleryGrid');
+      pubGallery.innerHTML = '';
+      appState.gallery.forEach((url) => {
+        const div = document.createElement('div');
+        div.className = 'aspect-square rounded-2xl overflow-hidden shadow-sm border border-slate-200 bg-white group';
+        div.innerHTML = `<img src="${url}" alt="Foto del local" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="this.src='https://placehold.co/500x500/f1f5f9/475569?text=Galeria'" />`;
+        pubGallery.appendChild(div);
+      });
+
+      // Testimonios
+      const pubReviews = document.getElementById('pubReviewsList');
+      pubReviews.innerHTML = '';
+      appState.reviews.forEach((rev) => {
+        const card = document.createElement('div');
+        card.className = 'p-5 rounded-2xl bg-slate-50 border border-slate-100';
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-bold text-slate-900 text-sm">${escapeHtml(rev.author)}</span>
+            <div class="text-amber-400 text-xs flex gap-0.5">
+              <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            </div>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">"${escapeHtml(rev.comment)}"</p>
+        `;
+        pubReviews.appendChild(card);
+      });
+
+      // Preguntas Frecuentes
+      const pubFaqs = document.getElementById('pubFaqList');
+      pubFaqs.innerHTML = '';
+      appState.faqs.forEach((faq) => {
+        const details = document.createElement('details');
+        details.className = 'group p-4 rounded-2xl bg-slate-50 border border-slate-200 open:bg-white open:shadow-sm transition';
+        details.innerHTML = `
+          <summary class="font-bold text-slate-900 text-sm cursor-pointer list-none flex items-center justify-between gap-2">
+            <span>${escapeHtml(faq.question)}</span>
+            <i class="fa-solid fa-chevron-down text-xs text-slate-400 group-open:rotate-180 transition"></i>
+          </summary>
+          <p class="text-xs sm:text-sm text-slate-600 mt-2.5 pt-2.5 border-t border-slate-100 leading-relaxed">
+            ${escapeHtml(faq.answer)}
+          </p>
+        `;
+        pubFaqs.appendChild(details);
+      });
+    }
+
+    function renderPublicCatalog(cleanWa) {
+      const filtersEl = document.getElementById('pubCategoryFilters');
+      const gridEl = document.getElementById('pubCatalogGrid');
+
+      const categories = ['Todos', ...new Set(appState.products.map((p) => p.category).filter(Boolean))];
+      if (!categories.includes(selectedPublicCategory)) {
+        selectedPublicCategory = 'Todos';
+      }
+
+      filtersEl.innerHTML = '';
+      categories.forEach((cat) => {
+        const btn = document.createElement('button');
+        btn.textContent = cat;
+        btn.className = cat === selectedPublicCategory
+          ? 'px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold transition'
+          : 'px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition';
+        btn.onclick = () => {
+          selectedPublicCategory = cat;
+          renderPublicCatalog(cleanWa);
+        };
+        filtersEl.appendChild(btn);
+      });
+
+      const filtered = selectedPublicCategory === 'Todos'
+        ? appState.products
+        : appState.products.filter((p) => p.category === selectedPublicCategory);
+
+      gridEl.innerHTML = '';
+      filtered.forEach((prod) => {
+        const itemMsg = encodeURIComponent(`Hola ${appState.business.name}, me gustaría pedir: ${prod.name} (S/ ${prod.price})`);
+        const card = document.createElement('div');
+        card.className = `rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-sm flex flex-col justify-between transition ${prod.available ? 'hover:shadow-md' : 'opacity-75'}`;
+        card.innerHTML = `
+          <div>
+            <div class="relative aspect-[16/10] bg-slate-100 overflow-hidden">
+              <img src="${prod.image}" alt="${escapeHtml(prod.name)}" class="w-full h-full object-cover ${prod.available ? '' : 'grayscale'}" onerror="this.src='https://placehold.co/600x400/f1f5f9/475569?text=Producto'" />
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-white/95 backdrop-blur text-[11px] font-bold text-slate-800 shadow-sm">
+                ${escapeHtml(prod.category)}
+              </span>
+              ${!prod.available ? '<span class="absolute top-3 right-3 px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-extrabold uppercase shadow">Agotado hoy</span>' : ''}
+            </div>
+            <div class="p-5">
+              <div class="flex items-start justify-between gap-2 mb-1.5">
+                <h3 class="font-extrabold text-slate-900 text-base">${escapeHtml(prod.name)}</h3>
+                <span class="font-extrabold text-amber-600 text-base whitespace-nowrap">S/ ${escapeHtml(prod.price)}</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">${escapeHtml(prod.description)}</p>
+            </div>
+          </div>
+          <div class="px-5 pb-5">
+            ${
+              prod.available
+                ? `<a href="https://wa.me/${cleanWa}?text=${itemMsg}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
+                    <i class="fa-brands fa-whatsapp text-sm"></i>
+                    <span>Pedir por WhatsApp</span>
+                  </a>`
+                : `<button disabled class="w-full py-2.5 px-4 rounded-xl bg-slate-100 text-slate-400 text-xs font-bold cursor-not-allowed">
+                    No disponible temporalmente
+                  </button>`
+            }
+          </div>
+        `;
+        gridEl.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // UTILIDADES (TOAST, MODAL RESET, ESCAPE HTML)
+    // =========================================================================
+    let toastTimeout;
+    function showToast(msg) {
+      const toast = document.getElementById('toastNotification');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-4');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-4');
+      }, 2800);
+    }
+
+    function openResetModal() {
+      const modal = document.getElementById('resetModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById('resetModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmResetData() {
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      persistState();
+      populateAdminForm();
+      renderPublicSite();
+      closeResetModal();
+      showToast('Datos restaurados al ejemplo original');
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Inicialización al cargar la página
+    window.addEventListener('DOMContentLoaded', () => {
+      populateAdminForm();
+      renderPublicSite();
+    });
+  </script>
+</body>
+</html>
